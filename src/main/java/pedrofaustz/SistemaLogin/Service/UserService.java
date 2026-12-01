@@ -2,6 +2,7 @@ package pedrofaustz.SistemaLogin.Service;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import pedrofaustz.SistemaLogin.DTO.UsuarioDTO;
 import pedrofaustz.SistemaLogin.Entity.Usuario;
 import pedrofaustz.SistemaLogin.Repository.UserRepository;
 
@@ -25,28 +26,33 @@ public class UserService {
     }
 
     // Create
-    public Usuario createUsuario(Usuario data) {
+    public UsuarioDTO createUsuario(Usuario data) {
         if (data == null || repository.existsByEmail(data.getEmail()) == true) {
             throw new IllegalArgumentException("Dados inválidos.");
         }
 
-
         data.setSenha(passwordEncoder.encode(data.getSenha()));
-        return repository.save(data);
+        Usuario UserSave = repository.save(data);
+
+        return toDTO(UserSave);
     }
 
     // Read All
-    public List<Usuario> readAllUsuario() {
-        return repository.findAll();
+    public List<UsuarioDTO> readAllUsuario() {
+        return repository.findAll()
+                .stream()
+                .map(this::toDTO)
+                .toList();
     }
 
     // Read By Id
-    public Optional<Usuario> readById(Long id) {
+    public Optional<UsuarioDTO> readById(Long id) {
         if (id == null || id <= 0) {
             throw new IllegalArgumentException("ID inválido.");
         }
 
-        return repository.findById(id);
+        return repository.findById(id)
+                .map(this::toDTO);
     }
 
     // Exist By Id
@@ -54,8 +60,19 @@ public class UserService {
         return repository.existsById(id);
     }
 
+    // DTO
+    public UsuarioDTO toDTO(Usuario data){
+        UsuarioDTO dto = new UsuarioDTO(
+                data.getId(),
+                data.getNome(),
+                data.getEmail()
+        );
+
+        return dto;
+    }
+
     // Update
-    public Usuario updateUsuario(Long id, Usuario data) {
+    public UsuarioDTO updateUsuario(Long id, Usuario data) {
         if (id == null || id <= 0 || data == null) {
             throw new IllegalArgumentException("Dados inválidos.");
         }
@@ -67,7 +84,9 @@ public class UserService {
         usuario.setEmail(data.getEmail());
         usuario.setSenha(passwordEncoder.encode(data.getSenha()));
 
-        return repository.save(usuario);
+        Usuario userSave = repository.save(usuario);
+
+        return toDTO(userSave);
     }
 
     // Delete

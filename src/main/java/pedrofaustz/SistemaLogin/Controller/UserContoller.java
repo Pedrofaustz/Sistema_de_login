@@ -4,6 +4,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
+import pedrofaustz.SistemaLogin.DTO.UsuarioDTO;
 import pedrofaustz.SistemaLogin.Entity.Usuario;
 import pedrofaustz.SistemaLogin.Service.UserService;
 
@@ -26,20 +27,20 @@ public class UserContoller {
 
     // Create
     @PostMapping()
-    public ResponseEntity<Usuario> createUsuario(@RequestBody Usuario data) {
+    public ResponseEntity<UsuarioDTO> createUsuario(@RequestBody Usuario data) {
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(service.createUsuario(data));
     }
 
     // Read All
     @GetMapping()
-    public ResponseEntity<List<Usuario>> readAllUsuario() {
+    public ResponseEntity<List<UsuarioDTO>> readAllUsuario() {
         return ResponseEntity.ok(service.readAllUsuario());
     }
 
     // Read By Id
     @GetMapping("/{id}")
-    public ResponseEntity<Optional<Usuario>> readByUsuario(@PathVariable Long id) {
+    public ResponseEntity<Optional<UsuarioDTO>> readByUsuario(@PathVariable Long id) {
         if (!service.existUsuario(id)) {
             return ResponseEntity.notFound().build();
         }
@@ -49,7 +50,7 @@ public class UserContoller {
 
     // Update
     @PutMapping("/{id}")
-    public ResponseEntity<Usuario> updateUsuario(
+    public ResponseEntity<UsuarioDTO> updateUsuario(
             @RequestBody Usuario data,
             @PathVariable Long id) {
 
