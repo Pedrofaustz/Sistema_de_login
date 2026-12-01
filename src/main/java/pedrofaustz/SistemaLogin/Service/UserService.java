@@ -2,7 +2,6 @@ package pedrofaustz.SistemaLogin.Service;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import pedrofaustz.SistemaLogin.Config.SecurityConfig;
 import pedrofaustz.SistemaLogin.Entity.Usuario;
 import pedrofaustz.SistemaLogin.Repository.UserRepository;
 
