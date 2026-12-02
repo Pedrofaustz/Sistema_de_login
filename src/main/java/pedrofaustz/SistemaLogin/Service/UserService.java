@@ -20,10 +20,25 @@ public class UserService {
     @Autowired
     private UserRepository repository;
 
+    // DTO
+    public UsuarioDTO toDTO(Usuario data){
+        UsuarioDTO dto = new UsuarioDTO(
+                data.getId(),
+                data.getNome(),
+                data.getEmail()
+        );
+
+        return dto;
+    }
+
     // Teste HTTP
     public String testeUsuario() {
         return "200";
     }
+
+
+    // ________________________ Sistema de Usuario ________________________
+
 
     // Create
     public UsuarioDTO createUsuario(Usuario data) {
@@ -60,16 +75,6 @@ public class UserService {
         return repository.existsById(id);
     }
 
-    // DTO
-    public UsuarioDTO toDTO(Usuario data){
-        UsuarioDTO dto = new UsuarioDTO(
-                data.getId(),
-                data.getNome(),
-                data.getEmail()
-        );
-
-        return dto;
-    }
 
     // Update
     public UsuarioDTO updateUsuario(Long id, Usuario data) {
@@ -101,5 +106,31 @@ public class UserService {
 
         repository.deleteById(id);
     }
+
+
+    // __________________________ Sistema de Login _______________________________
+
+    // Find User By Email
+    private Usuario findByEmail(String email) {
+        if (email == null ){
+            throw new IllegalArgumentException("Email inválido.");
+        }
+        return repository.findByEmail(email)
+                .orElseThrow(() -> new IllegalArgumentException("Usuário não encontrado.")); // Mensagem de Erro
+    }
+
+    // Login
+    public Boolean startLogin(String email, String senha){
+        if (email == null || senha == null ){
+            throw new IllegalArgumentException("Argumento inválido.");
+        }
+
+        Usuario User = findByEmail(email);
+        return login(User, senha);
+    }
+
+    private Boolean login(Usuario User, String senha){
+        return passwordEncoder.matches(senha, User.getSenha());
+}
 
 }
